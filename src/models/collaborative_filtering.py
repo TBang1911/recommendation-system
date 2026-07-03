@@ -2,6 +2,7 @@ import os
 import pickle
 import numpy as np
 import polars as pl
+from typing import List
 from scipy.sparse import csr_matrix
 from implicit.als import AlternatingLeastSquares
 from src.utils.logging import logger
@@ -80,7 +81,10 @@ class ALSRetrievalModel:
             "user_to_idx": self.user_to_idx,
             "idx_to_user": self.idx_to_user,
             "item_to_idx": self.item_to_idx,
-            "idx_to_item": self.idx_to_item
+            "idx_to_item": self.idx_to_item,
+            "factors": self.factors,
+            "regularization": self.regularization,
+            "iterations": self.iterations
         }
         with open(filepath, 'wb') as f:
             pickle.dump(state, f)
@@ -94,3 +98,6 @@ class ALSRetrievalModel:
         self.idx_to_user = state["idx_to_user"]
         self.item_to_idx = state["item_to_idx"]
         self.idx_to_item = state["idx_to_item"]
+        self.factors = state.get("factors", self.factors)
+        self.regularization = state.get("regularization", self.regularization)
+        self.iterations = state.get("iterations", self.iterations)

@@ -60,7 +60,7 @@ class LGBMRankingModel:
         neg = pl.DataFrame({
             "customer_id": neg_users,
             "article_id": neg_items,
-            "label": pl.repeat(0, len(neg_users), dtype=pl.Int8)
+            "label": pl.Series(values=[0] * len(neg_users), dtype=pl.Int8)
         })
 
         # 3. Combine positive and negative records
@@ -69,6 +69,14 @@ class LGBMRankingModel:
         # 4. Join User and Item Features
         dataset = dataset.join(user_df, on="customer_id", how="left")
         dataset = dataset.join(item_df, on="article_id", how="left")
+
+        # Ensure all required features are present in dataset (fills with None if missing)
+        for col in self.numeric_features:
+            if col not in dataset.columns:
+                dataset = dataset.with_columns(pl.lit(None).cast(pl.Float64).alias(col))
+        for col in self.categorical_features:
+            if col not in dataset.columns:
+                dataset = dataset.with_columns(pl.lit("UNKNOWN").alias(col))
 
         # Fill potential NaNs
         dataset = dataset.with_columns([
