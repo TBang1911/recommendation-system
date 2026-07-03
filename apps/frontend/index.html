@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Recommendation System Platform Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: rgba(22, 30, 49, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --accent-color: #3b82f6;
+            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --success-color: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        header {
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: var(--accent-gradient);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .main-container {
+            flex: 1;
+            width: 90%;
+            max-width: 1400px;
+            margin: 2rem auto;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: fit-content;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+        }
+
+        button.btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            padding: 0.85rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        button.btn-primary:hover {
+            transform: translateY(-2px);
+            opacity: 0.95;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .recs-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .product-img-placeholder {
+            height: 140px;
+            background: linear-gradient(45deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.1);
+        }
+
+        .product-id {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .product-title {
+            font-size: 1rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-price {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--success-color);
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 0.5rem;
+            font-size: 0.8rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .btn-action:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--text-secondary);
+        }
+
+        .btn-buy {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-buy:hover {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--accent-color);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        .loading-spinner::after {
+            content: " ";
+            display: block;
+            width: 40px;
+            height: 40px;
+            margin: 10px auto;
+            border-radius: 50%;
+            border: 4px solid var(--accent-color);
+            border-color: var(--accent-color) transparent var(--accent-color) transparent;
+            animation: lds-dual-ring 1.2s linear infinite;
+        }
+
+        @keyframes lds-dual-ring {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">R</div>
+            <h1>AI Recommendation Platform</h1>
+        </div>
+        <div>
+            <span style="color: var(--text-secondary); font-size: 0.875rem;">Status: </span>
+            <span style="color: var(--success-color); font-weight: 600;">● Online</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Sidebar / Controls -->
+        <div class="card control-panel">
+            <h2 style="font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em;">User Identification</h2>
+            <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: -0.75rem;">
+                Select or enter a User ID to pull dual-stage personalized recommendations.
+            </p>
+            
+            <div class="form-group">
+                <label for="userId">Customer ID</label>
+                <input type="text" id="userId" value="e66f81a7b7ad4f77a83d73f27f058094" placeholder="Enter customer hash...">
+            </div>
+
+            <button class="btn-primary" onclick="fetchRecommendations()">Fetch Recommendations</button>
+
+            <!-- Quick Access suggestions for easy demonstration -->
+            <div class="form-group" style="margin-top: 0.5rem;">
+                <label>Demo Users</label>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.25rem;">
+                    <a href="#" style="color: var(--accent-color); font-size: 0.875rem; text-decoration: none;" onclick="setDemoUser('e66f81a7b7ad4f77a83d73f27f058094')">User A (Fashion Enthusiast)</a>
+                    <a href="#" style="color: var(--accent-color); font-size: 0.875rem; text-decoration: none;" onclick="setDemoUser('d18b3d68e5474f889adbe99f36f6d0f3')">User B (Budget Shopper)</a>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="statLatency">-</div>
+                    <div class="stat-label">Latency (ms)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="statSource" style="text-transform: capitalize;">-</div>
+                    <div class="stat-label">Source</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations Area -->
+        <div class="card recs-container">
+            <div>
+                <div class="section-title">
+                    <span>✨ Personalized Recommendations</span>
+                </div>
+                
+                <div id="loading" class="loading-spinner"></div>
+                
+                <div id="productsGrid" class="products-grid">
+                    <!-- Cards will be populated here -->
+                    <div style="grid-column: 1/-1; text-align: center; padding: 4rem 0; color: var(--text-secondary);">
+                        No user selected. Click "Fetch Recommendations" to retrieve personal items.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL (Change to match deployment, uses relative proxy in docker compose setup)
+        const API_URL = "http://localhost:8000";
+
+        function setDemoUser(id) {
+            document.getElementById("userId").value = id;
+            fetchRecommendations();
+        }
+
+        async function fetchRecommendations() {
+            const userId = document.getElementById("userId").value.trim();
+            if (!userId) {
+                alert("Please enter a User ID");
+                return;
+            }
+
+            const grid = document.getElementById("productsGrid");
+            const loading = document.getElementById("loading");
+            
+            grid.innerHTML = "";
+            loading.style.display = "block";
+
+            try {
+                const response = await fetch(`${API_URL}/recommend/${userId}`);
+                if (!response.ok) {
+                    throw new Error("Failed to fetch recommendations from backend");
+                }
+                const data = await response.json();
+                
+                // Update stats
+                document.getElementById("statLatency").innerText = data.latency_ms;
+                document.getElementById("statSource").innerText = data.source;
+
+                // Render products
+                if (data.products.length === 0) {
+                    grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 4rem 0; color: var(--text-secondary);">No products recommended for this user.</div>`;
+                    return;
+                }
+
+                // Simulate metadata for displaying since we just return IDs
+                data.products.forEach((id, idx) => {
+                    const price = (0.01 + (id % 100) / 1000).toFixed(4); // simulate H&M typical prices
+                    const card = document.createElement("div");
+                    card.className = "product-card";
+                    
+                    // Categorize based on product ID
+                    let category = "Ladieswear";
+                    if (id % 5 === 0) category = "Menswear";
+                    else if (id % 5 === 1) category = "Divided";
+                    else if (id % 5 === 2) category = "Sport";
+
+                    card.innerHTML = `
+                        <div class="badge">${category}</div>
+                        <div class="product-img-placeholder">
+                            ITEM #${id.toString().substring(0, 4)}...
+                        </div>
+                        <div class="product-id">ID: ${id}</div>
+                        <div class="product-title">Premium Fashion Art. ${id}</div>
+                        <div class="product-price">$${price}</div>
+                        <div class="product-actions">
+                            <button class="btn-action" onclick="submitEvent('${userId}', ${id}, 'click')">Click</button>
+                            <button class="btn-action btn-buy" onclick="submitEvent('${userId}', ${id}, 'purchase')">Buy</button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error(error);
+                grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 4rem 0; color: #ef4444;">Backend API error or models not loaded yet. Make sure to run the training pipeline first and check API server logs.</div>`;
+            } finally {
+                loading.style.display = "none";
+            }
+        }
+
+        async function submitEvent(userId, productId, eventType) {
+            try {
+                const response = await fetch(`${API_URL}/feedback`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        product_id: productId,
+                        event_type: eventType
+                    })
+                });
+                if (response.ok) {
+                    alert(`Event '${eventType}' recorded successfully for item ${productId}!`);
+                }
+            } catch (error) {
+                console.error("Failed to submit feedback event:", error);
+            }
+        }
+    </script>
+</body>
+</html>

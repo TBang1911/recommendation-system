@@ -1,0 +1,50 @@
+# Global Configuration for Recommendation System Platform
+
+project:
+  name: "ai-recommendation-system"
+  version: "1.0.0"
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  database:
+    host: "localhost"
+    port: 5432
+    name: "recsys_db"
+    user: "recsys_user"
+    password: "recsys_password"
+  redis:
+    host: "localhost"
+    port: 6379
+    db: 0
+
+features:
+  user_features:
+    - age
+    - purchase_count
+    - recency
+    - avg_order_value
+  item_features:
+    - price
+    - category_popularity
+    - ctr
+  interaction_features:
+    - view_count
+    - click_count
+    - purchase_count
+
+models:
+  retrieval:
+    factors: 64
+    regularization: 0.1
+    iterations: 15
+    top_k_candidates: 100
+  ranking:
+    learning_rate: 0.05
+    num_leaves: 31
+    n_estimators: 100
+    top_k_recommendations: 20
+
+mlflow:
+  tracking_uri: "http://localhost:5000"
+  experiment_name: "recsys-experiment"

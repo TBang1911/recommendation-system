@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Data and Models
+data/raw/
+data/processed/
+models/*.pkl
+models/*.json
+mlflow/
+mlflow.db
+
+# OS
+.DS_Store
+Thumbs.db
